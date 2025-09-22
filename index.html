@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEKO AI Chatbot</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    /* Custom CSS to refine the Tailwind styles and implement the new mild theme */
+    html, body {
+        height: 100%; /* Ensure full height for flexbox to work */
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body { 
+        font-family: 'Inter', sans-serif; 
+        background-color: #f5f5dc; /* Mild, soft beige background */
+        display: flex; 
+        flex-direction: column; /* This is crucial for vertical flex layout */
+        justify-content: center; 
+        align-items: center; 
+        min-height: 100vh;
+    }
+    .chat-container { 
+        width: 100%; 
+        max-width: 640px;
+        height: 100%; /* Allow container to grow to fill space */
+        display: flex; 
+        flex-direction: column; 
+        background-color: #e0e0e0; /* Slightly darker light gray for container */
+        border-radius: 1.5rem; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1); /* Lighter shadow */
+        overflow: hidden; 
+    }
+    .chat-header { 
+        background-color: #cccccc; /* Light, neutral grey header */
+        color: #333333; /* Dark text for contrast */
+        padding: 1.25rem 1.5rem;
+        text-align: center; 
+        font-size: 1.6rem; 
+        font-weight: bold; 
+        border-top-left-radius: 1.5rem; 
+        border-top-right-radius: 1.5rem; 
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .chat-header::before {
+        content: '🤖';
+        font-size: 1.2em;
+    }
+    .chat-messages { 
+        flex-grow: 1; 
+        overflow-y: auto; 
+        padding: 1rem; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 0.75rem; 
+        background-color: #f0f0f0; /* Very light grey for messages area */
+    }
+    /* Scrollbar Styling for Webkit browsers (Chrome, Safari) */
+    .chat-messages::-webkit-scrollbar {
+        width: 8px;
+    }
+    .chat-messages::-webkit-scrollbar-track {
+        background: #f0f0f0;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+        background-color: #6a5acd; /* Blue-violet to match send button */
+        border-radius: 4px;
+        border: 2px solid #f0f0f0;
+    }
+
+    .message { 
+        max-width: 85%;
+        padding: 0.85rem 1.1rem;
+        border-radius: 1.2rem;
+        word-wrap: break-word; 
+        line-height: 1.4;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .user-message { 
+        background-color: #add8e6; /* Soft blue for user messages */
+        color: #333333;
+        align-self: flex-end; 
+        border-bottom-right-radius: 0.5rem;
+    }
+    .bot-message { 
+        background-color: #90ee90; /* Gentle green for bot messages */
+        color: #333333;
+        align-self: flex-start; 
+        border-bottom-left-radius: 0.5rem;
+    }
+    .chat-input-form { 
+        display: flex; 
+        padding: 1rem; 
+        background-color: #d3d3d3; /* Slightly darker grey to match the new theme */
+        border-bottom-left-radius: 1.5rem; 
+        border-bottom-right-radius: 1.5rem; 
+        gap: 0.6rem;
+        align-items: center;
+    }
+    .chat-input { 
+        flex-grow: 1; 
+        padding: 0.8rem 1.2rem;
+        border-radius: 9999px; 
+        border: 1px solid #d3d3d3;
+        background-color: #ffffff; /* White input field */
+        color: #333333;
+        outline: none; 
+        transition: border-color 0.3s, box-shadow 0.3s; 
+        font-size: 0.9rem;
+    }
+    .chat-input::placeholder {
+        color: #888888;
+    }
+    .chat-input:focus { 
+        border-color: #6a5acd; 
+        box-shadow: 0 0 0 2px rgba(106, 90, 205, 0.5); /* Soft blue glow on focus */
+    }
+    .send-button { 
+        padding: 0.8rem 1.6rem;
+        background-color: #6a5acd; /* Subdued blue-violet for send button */
+        color: white; 
+        border: none; 
+        border-radius: 9999px; 
+        cursor: pointer; 
+        transition: background-color 0.3s, transform 0.2s; 
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+    .send-button:hover { background-color: #584a9f; transform: translateY(-1px); }
+    .send-button:disabled { background-color: #b0b0b0; cursor: not-allowed; transform: none; }
+
+    /* Media query for smaller screens (e.g., phones) */
+    @media (max-width: 640px) {
+        body {
+            align-items: flex-end; /* Pushes content up when keyboard is active */
+            justify-content: flex-start; /* Aligns content to the top */
+        }
+        .chat-container {
+            height: 98vh;
+            border-radius: 0.75rem;
+            max-height: 98vh;
+        }
+        .chat-header {
+            font-size: 1.3rem;
+            padding: 1rem;
+            border-top-left-radius: 0.75rem;
+            border-top-right-radius: 0.75rem;
+        }
+        .chat-messages {
+            padding: 0.75rem;
+            gap: 0.6rem;
+        }
+        .message {
+            max-width: 90%;
+            font-size: 0.88rem;
+            padding: 0.7rem 0.9rem;
+        }
+        .chat-input-form {
+            padding: 0.75rem;
+            border-bottom-left-radius: 0.75rem;
+            border-bottom-right-radius: 0.75rem;
+        }
+        .chat-input {
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+        }
+        .send-button {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">TEKO Chatbot</div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <form class="chat-input-form" id="chat-form">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Type your message...">
+        <button type="submit" id="send-button" class="send-button">Send</button>
+    </form>
+</div>
+
+<script>
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+const chatMessages = document.getElementById('chat-messages');
+const sendButton = document.getElementById('send-button');
+
+const apiKey = "AIzaSyDwAduy3dmLMUIKIxFUD_wb3UsUArB50AY"; 
+const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+function displayMessage(text, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+    messageDiv.innerText = text;
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function setLoading(isLoading) {
+    sendButton.disabled = isLoading;
+    sendButton.innerText = isLoading ? 'Sending...' : 'Send';
+}
+
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userQuery = chatInput.value.trim();
+    if (!userQuery) return;
+
+    displayMessage(userQuery, 'user');
+    chatInput.value = '';
+    setLoading(true);
+
+    const payload = { 
+        contents: [{ parts: [{ text: userQuery }] }],
+        generationConfig: {
+            temperature: 0.7,
+            topP: 0.9,
+            topK: 40
+        }
+    };
+
+    try {
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            const errorMessage = errorData.error?.message || `API call failed with status ${response.status}.`;
+            throw new Error(errorMessage);
+        }
+        
+        const result = await response.json();
+        const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response (empty content).";
+        
+        displayMessage(text, 'bot');
+
+    } catch (error) {
+        console.error("Chatbot API Error:", error);
+        displayMessage(`An error occurred: ${error.message || 'Please check your API key and network.'}`, 'bot');
+    } finally {
+        setLoading(false);
+        chatInput.focus();
+    }
+});
+
+// A simple way to handle the iOS viewport bug
+function handleIOSViewport() {
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+        document.querySelector('.chat-container').style.height = '100vh';
+    }
+}
+window.addEventListener('load', handleIOSViewport);
+window.addEventListener('orientationchange', handleIOSViewport);
+
+displayMessage("Hello! I am TEKO, your AI assistant. How can I help you today?", 'bot');
+</script>
+
+</body>
+</html>
